@@ -1,0 +1,228 @@
+<!doctype html>
+
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta content="width=device-width, initial-scale=1.0" name="viewport" />
+    <title>Around the World - Guess Countries</title>
+    <!-- map imports -->
+    <script src="https://unpkg.com/maplibre-gl/dist/maplibre-gl.js"></script>
+    <link
+      href="https://unpkg.com/maplibre-gl/dist/maplibre-gl.css"
+      rel="stylesheet"
+    />
+    <script src="{{ url_for('static', filename='js/map_utils.js') }}"></script>
+    <script>
+      var countries;
+      fetch("{{ url_for('static', filename='data/countries.json') }}")
+        .then((response) => response.json())
+        .then((json) => {
+          countries = json;
+        });
+    </script>
+    <!-- other imports -->
+    <!-- <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script> -->
+    <link href="/static/css/trivia.css" rel="stylesheet" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&amp;family=Be_Vietnam_Pro:wght@400;500;600;700&amp;display=swap"
+      rel="stylesheet"
+    />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap"
+      rel="stylesheet"
+    />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap"
+      rel="stylesheet"
+    />
+    <script id="tailwind-config">
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            colors: {
+              "on-primary-fixed": "#000000",
+              "secondary-fixed": "#80deff",
+              "surface-variant": "#e5dadc",
+              "on-surface-variant": "#605a5b",
+              "surface-bright": "#fef4f5",
+              secondary: "#00647b",
+              error: "#b41340",
+              "on-secondary-fixed-variant": "#00586d",
+              "surface-container-highest": "#e5dadc",
+              "primary-dim": "#5d00e3",
+              "tertiary-fixed-dim": "#edc600",
+              "tertiary-container": "#fdd400",
+              "surface-container": "#f0e6e7",
+              "on-background": "#322e2f",
+              "surface-tint": "#6a1cf6",
+              "primary-fixed": "#ac8eff",
+              "inverse-on-surface": "#a29b9c",
+              "on-tertiary": "#fff2ce",
+              "surface-container-low": "#f8eef0",
+              "on-error": "#ffefef",
+              "error-dim": "#a70138",
+              "error-container": "#f74b6d",
+              "primary-fixed-dim": "#a07dff",
+              "outline-variant": "#b3abac",
+              "inverse-surface": "#110d0e",
+              "secondary-dim": "#00576c",
+              "on-primary": "#f7f0ff",
+              "secondary-container": "#80deff",
+              "on-primary-fixed-variant": "#350088",
+              "on-secondary-container": "#004e61",
+              "primary-container": "#ac8eff",
+              "surface-dim": "#dcd2d4",
+              "on-error-container": "#510017",
+              "tertiary-fixed": "#fdd400",
+              "on-surface": "#322e2f",
+              "on-tertiary-fixed": "#433700",
+              "tertiary-dim": "#5f4e00",
+              "surface-container-lowest": "#ffffff",
+              "on-tertiary-fixed-variant": "#645300",
+              outline: "#7c7576",
+              "on-primary-container": "#2a0070",
+              surface: "#fef4f5",
+              "on-tertiary-container": "#594a00",
+              "on-secondary": "#e2f6ff",
+              background: "#fef4f5",
+              "inverse-primary": "#9d79ff",
+              "secondary-fixed-dim": "#37d4ff",
+              "on-secondary-fixed": "#003a48",
+              primary: "#6a1cf6",
+              tertiary: "#6d5a00",
+              "surface-container-high": "#eae0e1",
+            },
+            fontFamily: {
+              headline: ["Plus Jakarta Sans"],
+              body: ["Be Vietnam Pro"],
+              label: ["Plus Jakarta Sans"],
+            },
+            borderRadius: {
+              DEFAULT: "1rem",
+              lg: "2rem",
+              xl: "3rem",
+              full: "9999px",
+            },
+          },
+        },
+      };
+    </script>
+    <style>
+      body {
+        font-family: "Be Vietnam Pro", sans-serif;
+      }
+      h1,
+      h2,
+      h3 {
+        font-family: "Plus Jakarta Sans", sans-serif;
+      }
+      .map-mesh {
+        background-image: radial-gradient(
+          circle at 2px 2px,
+          #e5dadc 1px,
+          transparent 0
+        );
+        background-size: 32px 32px;
+      }
+      .glass-panel {
+        backdrop-filter: blur(20px);
+        -webkit-backdrop-filter: blur(20px);
+      }
+    </style>
+    <style>
+      body {
+        min-height: max(884px, 100dvh);
+      }
+    </style>
+  </head>
+  <body class="bg-surface text-on-surface overflow-hidden h-screen w-screen">
+    {% include "trivia/_header.html" %}
+    <!-- Main Canvas: Interactive Map -->
+    <main
+      class="relative w-full h-full pt-4 bg-surface-container-low overflow-hidden cursor-grab active:cursor-grabbing"
+    >
+      <!-- The Map Background -->
+      <div id="map" class="absolute inset-0 w-full h-full"></div>
+      <!-- <div
+        class="absolute inset-0 w-full h-full grayscale opacity-40 map-mesh pointer-events-none"
+      ></div>
+      <img
+        alt="Stylized world map"
+        class="absolute inset-0 w-full h-full object-cover mix-blend-multiply opacity-20"
+        data-alt="Modern stylized world map illustration with soft pastel colors, minimal continents, and elegant vector aesthetic on a clean background"
+        src="https://lh3.googleusercontent.com/aida-public/AB6AXuAVuJyXnhmYiXXkiusQJTdlogy3GwBA8qejUQpbkcO6M8dKTtdXNVQVM2zKnRBG1Ls4ZeAT98mvOAaXuq2jhMpo_jdNPa0ofZ5tV0kNxnXvp3OhfRSdBf5c135DJeTvn_V3N-SxbvoNH2UsT0q1NOnkTcgQ1MmNLmxeg7ShyprwW7bqSVF96ikhRniq8mTwnDMJQnhGt5I6lvyAo3-PJZm5oLu3-Zulrkcn99-gJQxhgCUaerBIlL71gqpyIP3jrCU5oC4JqiYSSs-k"
+      /> -->
+      <!-- Map Controls -->
+      <div
+        class="absolute right-8 top-1/2 -translate-y-1/2 z-20 flex flex-col gap-4"
+      >
+        <button
+          class="w-12 h-12 rounded-full bg-white shadow-xl flex items-center justify-center text-on-surface hover:bg-primary hover:text-white transition-all active:scale-90"
+        >
+          <span class="material-symbols-outlined">add</span>
+        </button>
+        <button
+          class="w-12 h-12 rounded-full bg-white shadow-xl flex items-center justify-center text-on-surface hover:bg-primary hover:text-white transition-all active:scale-90"
+        >
+          <span class="material-symbols-outlined">remove</span>
+        </button>
+      </div>
+      <!-- Location -->
+      <div
+        class="absolute p-4 m-1 bg-lighten backdrop-blur-md rounded-full"
+      >
+        <div class="flex gap-2">
+          <span class="material-symbols-outlined text-primary text-sm"
+            >location_on</span
+          >
+          <span
+            class="font-headline font-bold font-centered text-xs uppercase tracking-widest text-on-surface"
+            id="location-text"
+          ></span>
+        </div>
+      </div>
+    </main>
+    {% include "trivia/_footer.html" %}
+  </body>
+  <script>
+    const map = new maplibregl.Map({
+      style:
+        "http://around-the-world-public.s3-website-ap-southeast-2.amazonaws.com/map_style.json",
+      center: [0, 0],
+      zoom: 1,
+      container: "map",
+    });
+    // Add a marker to the map
+    let guessText = new maplibregl.Popup().setText("test");
+
+    let guess = new maplibregl.Marker()
+      .setLngLat([0, 0]) // Set coordinates [longitude, latitude]
+      .setPopup(guessText)
+      .addTo(map); // Add to your map instance
+
+    map.on("click", (e) => {
+      const coordinates = e.lngLat;
+      console.log(`Lng: ${coordinates.lng}, Lat: ${coordinates.lat}`);
+
+      // Set the marker location and add it to the map
+      guess.setLngLat(coordinates).addTo(map);
+      let closest = { dist: 1000000 };
+      for (let country of countries) {
+        // console.log(country)
+        let dist = getDistanceFromLatLonInKm(
+          coordinates.lat,
+          coordinates.lng,
+          country.lat,
+          country.long,
+        );
+        if (dist < closest.dist) {
+          closest = { ...country };
+          closest.dist = dist;
+        }
+      }
+      console.log(closest.Country);
+      document.getElementById('location-text').textContent = closest.Country;
+    });
+  </script>
+</html>

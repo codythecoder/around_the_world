@@ -1,0 +1,185 @@
+<!doctype html>
+
+<html class="dark" lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta content="width=device-width, initial-scale=1.0" name="viewport" />
+    <title>Around The World in 2,884 days</title>
+    <link href="static/css/material.css" rel="stylesheet" />
+    <link href="static/css/fonts.css" rel="stylesheet" />
+    <link href="static/css/page-behaviour.css" rel="stylesheet" />
+    <link href="static/css/player.css" rel="stylesheet" />
+  </head>
+  <body class="bg-surface h-screen">
+    <!-- Top Navigation Bar -->
+    <main class="flex h-full w-full p-2 pb-4 gap-4">
+      <!-- Left Column: Album Art, Map & Trivia -->
+      <section class="h-full w-35 md:flex flex-col gap-6">
+        <!-- Album Art (Square) -->
+        <div class="relative w-full aspect-square">
+          <img
+            alt="Album Art"
+            id="album-art"
+            class="w-full h-full object-cover rounded-xl shadow-2xl"
+          />
+        </div>
+        <!-- Artist Map Section -->
+        <div
+          class="h-full rounded-xl relative overflow-hidden visible-with-lyrics visible-with-lyrics-on flex-grow"
+        >
+          <div class="absolute inset-0 z-0 bg-map">
+            <img
+              alt="Artist Location Map"
+              class="w-full h-full object-cover"
+              data-location="Tokyo"
+              src="static/img/world-map.png"
+            />
+          </div>
+          <!-- Glassmorphism Map Overlay -->
+          <div
+            class="absolute bottom-1 left-1 z-10 bg-lighten backdrop-blur-md px-4 py-2 rounded-full"
+          >
+            <div class="flex gap-2">
+              <span class="material-symbols-outlined text-primary text-sm"
+                >location_on</span
+              >
+              <span
+                class="font-headline font-bold font-centered text-xs uppercase tracking-widest text-on-surface"
+                id="location-text"
+                ></span
+              >
+            </div>
+          </div>
+        </div>
+        <!-- Song Title -->
+          <div
+            class="h-full min-h-0 bg-lyrics rounded-xl p-6 overflow-hidden relative invisible-with-lyrics invisible-with-lyrics-on"
+          >
+            <h2
+              class="font-headline text-2xl font-extrabold tracking-tighter text-lyrics-important mb-0point5"
+              id="song-title-small"
+            >
+            </h2>
+            <p
+              class="font-headline font-bold text-xl text-primary-dim opacity-90"
+              id="song-artist-small"
+            >
+            </p>
+        </div>
+        <!-- Trivia Scores Widget -->
+        <div
+          class="bg-trivia backdrop-blur-sm rounded-xl p-6"
+        >
+          <div class="grid grid-cols-2 gap-4">
+            <div class="flex flex-col">
+              <span class="font-headline text-trivia-title font-bold uppercase"
+                >Round</span
+              >
+              <span
+                class="font-headline text-trivia-name font-bold text-on-surface text-sm overflow-hidden"
+                >Yoshi</span
+              >
+            </div>
+            <div class="flex flex-col">
+              <span class="font-headline text-trivia-title font-bold uppercase"
+                >Overall</span
+              >
+              <span class="font-headline text-trivia-name font-bold text-sm overflow-hidden"
+                >Toby</span
+              >
+            </div>
+          </div>
+        </div>
+      </section>
+      <!-- BIIIG Artist Map Section -->
+      <section
+        class="w-full h-full flex flex-col overflow-hidden invisible-with-lyrics invisible-with-lyrics-on"
+      >
+        <div class="h-full rounded-xl relative overflow-hidden">
+          <div class="absolute inset-0 z-0">
+            <img
+              alt="Artist Location Map"
+              class="w-full h-full object-cover"
+              src="static/img/world-map.png"
+            />
+          </div>
+          <!-- BIIIG Glassmorphism Map Overlay -->
+          <div
+            class="absolute bottom-1 left-1 z-10 bg-lighten backdrop-blur-md px-4 py-2 rounded-full"
+          >
+            <div class="flex gap-2">
+              <span class="material-symbols-outlined text-primary"
+                >location_on</span
+              >
+              <span
+                class="font-headline font-bold font-centered uppercase tracking-widest text-on-surface"
+                id="location-text-small"
+                ></span
+              >
+            </div>
+          </div>
+        </div>
+      </section>
+      <!-- Right Column: Metadata & Lyrics (Wider) -->
+      <section
+        class="w-full h-full flex flex-col overflow-hidden visible-with-lyrics visible-with-lyrics-on"
+      >
+        <div
+          class="flex-grow flex flex-col min-h-0 bg-lyrics rounded-xl p-2 overflow-hidden relative"
+        >
+          <div class="mb-2">
+            <h2
+              class="font-headline text-4xl font-extrabold tracking-tighter text-lyrics-important mb-0point5"
+              id="song-title"
+              >
+            </h2>
+            <p
+              class="font-headline font-bold text-xl text-primary-dim opacity-90"
+              id="song-artist"
+            >
+            </p>
+          </div>
+          <div
+            class="flex-grow overflow-y-auto custom-scrollbar space-y-6 pr-1"
+            id="lyrics-container"
+          >
+          </div>
+        </div>
+      </section>
+    </main>
+    <!-- Fixed Bottom Playbar -->
+    <footer
+      class="fixed bottom-0 left-0 w-full z-50 bg-surface pt-1 height-3"
+    >
+      <div class="max-w-6xl mx-auto gap-4">
+        <!-- Progress Bar -->
+        <div
+          class="relative w-full h-0point5 bg-darken rounded-full"
+        >
+          <div
+            class="absolute h-full color-highlight-1 rounded-full"
+            style="width: 0%"
+            id="progress-bar"
+          ></div>
+        </div>
+      </div>
+              <button
+          class="absolute bottom-0 left-0 w-full text-primary-dim rounded-full height-3"
+          onclick="playLyrics();this.style='display: none'"
+        >
+          <span
+            class="material-symbols-outlined text-4xl"
+            data-icon="play_circle"
+            style="font-variation-settings: &quot;FILL&quot; 1"
+            >play_circle</span
+          >
+        </button>
+    </footer>
+    <audio
+      autoplay
+      id="song-audio-player"
+      type="audio/mpeg">
+    </audio>
+  </body>
+  <script src="static/js/player.js"></script>
+</html>

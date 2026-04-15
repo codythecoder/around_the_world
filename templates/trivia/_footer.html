@@ -1,0 +1,34 @@
+<!-- BottomNavBar -->
+<nav
+  class="fixed bottom-0 left-0 w-full flex justify-around items-end px-4 pb-6 pt-2 bg-surface/80 dark:bg-slate-900/80 backdrop-blur-2xl shadow-[0_-10px_40px_rgba(0,0,0,0.08)] z-50 rounded-t-[2.5rem]"
+>
+  <!-- Explore (Active) -->
+  <a
+    class="flex flex-col w-full items-center justify-center p-2 {% if route == 'map' %}footer-selected{% else %}footer-unselected{% endif %}"
+    href="{{ url_for('flask_render_trivia_map') }}"
+  >
+    <span
+      class="material-symbols-outlined"
+      data-icon="explore"
+      >explore</span
+      >
+      <span
+      class="font-['Be_Vietnam_Pro'] text-[11px] font-semibold uppercase tracking-wider mt-0.5"
+      >Explore</span
+    >
+  </a>
+  <!-- Rankings -->
+  <a
+    class="flex flex-col w-full items-center justify-center p-2 {% if route == 'rank' %}footer-selected{% else %}footer-unselected{% endif %}"
+    href="{{ url_for('flask_render_trivia_rank') }}"
+  >
+    <span class="material-symbols-outlined"
+    data-icon="leaderboard"
+      >leaderboard</span
+    >
+    <span
+      class="font-['Be_Vietnam_Pro'] text-[11px] font-semibold uppercase tracking-wider"
+      >Rankings</span
+    >
+  </a>
+</nav>

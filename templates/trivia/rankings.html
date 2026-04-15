@@ -1,0 +1,277 @@
+<!doctype html>
+
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta content="width=device-width, initial-scale=1.0" name="viewport" />
+    <title>Trivia Quest - Leaderboard</title>
+    <!-- <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script> -->
+    <!-- <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script> -->
+    <link
+      href="/static/css/trivia.css"
+      rel="stylesheet"
+    />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;family=Be+Vietnam+Pro:wght@300;400;500;600;700&amp;display=swap"
+      rel="stylesheet"
+    />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap"
+      rel="stylesheet"
+    />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap"
+      rel="stylesheet"
+    />
+    <script id="tailwind-config">
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            colors: {
+              "on-tertiary-container": "#594a00",
+              "on-primary": "#f7f0ff",
+              "surface-bright": "#fef4f5",
+              "on-tertiary-fixed-variant": "#645300",
+              "on-surface-variant": "#605a5b",
+              "inverse-surface": "#110d0e",
+              "inverse-on-surface": "#a29b9c",
+              "on-surface": "#322e2f",
+              "primary-fixed-dim": "#a07dff",
+              "on-primary-fixed-variant": "#350088",
+              "tertiary-fixed-dim": "#edc600",
+              "secondary-dim": "#00576c",
+              "primary-dim": "#5d00e3",
+              background: "#fef4f5",
+              "on-secondary-fixed": "#003a48",
+              "on-secondary-fixed-variant": "#00586d",
+              "surface-container-lowest": "#ffffff",
+              secondary: "#00647b",
+              "inverse-primary": "#9d79ff",
+              "outline-variant": "#b3abac",
+              "on-tertiary-fixed": "#433700",
+              "on-error-container": "#510017",
+              "surface-variant": "#e5dadc",
+              "secondary-fixed-dim": "#37d4ff",
+              "error-dim": "#a70138",
+              "surface-container-highest": "#e5dadc",
+              "primary-container": "#ac8eff",
+              "tertiary-dim": "#5f4e00",
+              "tertiary-fixed": "#fdd400",
+              "on-background": "#322e2f",
+              "on-primary-fixed": "#000000",
+              "on-secondary": "#e2f6ff",
+              "surface-dim": "#dcd2d4",
+              error: "#b41340",
+              "surface-tint": "#6a1cf6",
+              "on-secondary-container": "#004e61",
+              "error-container": "#f74b6d",
+              "surface-container-high": "#eae0e1",
+              "on-primary-container": "#2a0070",
+              "surface-container-low": "#f8eef0",
+              outline: "#7c7576",
+              "on-tertiary": "#fff2ce",
+              primary: "#6a1cf6",
+              "tertiary-container": "#fdd400",
+              "primary-fixed": "#ac8eff",
+              "secondary-container": "#80deff",
+              tertiary: "#6d5a00",
+              surface: "#fef4f5",
+              "surface-container": "#f0e6e7",
+              "secondary-fixed": "#80deff",
+              "on-error": "#ffefef",
+            },
+            fontFamily: {
+              headline: ["Plus Jakarta Sans"],
+              body: ["Be Vietnam Pro"],
+              label: ["Plus Jakarta Sans"],
+            },
+            borderRadius: {
+              DEFAULT: "1rem",
+              lg: "2rem",
+              xl: "3rem",
+              full: "9999px",
+            },
+          },
+        },
+      };
+    </script>
+    <style>
+      .glass-card {
+        background: rgba(255, 255, 255, 0.7);
+        backdrop-filter: blur(20px);
+        -webkit-backdrop-filter: blur(20px);
+      }
+      .pod-shadow {
+        box-shadow: 0 4px 0 0 #5d00e3;
+      }
+      .pod-shadow:active {
+        transform: translateY(2px);
+        box-shadow: 0 0px 0 0 #5d00e3;
+      }
+      .ambient-shadow {
+        box-shadow: 0 20px 40px -15px rgba(50, 46, 47, 0.06);
+      }
+    </style>
+    <style>
+      body {
+        min-height: max(884px, 100dvh);
+      }
+    </style>
+  </head>
+  <body class="bg-[#f0f9ff] font-body text-on-surface min-h-screen pb-32">
+    <!-- TopAppBar -->
+   {% include "trivia/_header.html" %}
+    <main class="pt-24 px-4 max-w-2xl mx-auto space-y-8">
+      <!-- Main List -->
+      <div class="space-y-3">
+        <!-- Rank 4 -->
+        <div
+          class="flex items-center justify-between p-4 bg-surface-container-lowest rounded-lg ambient-shadow"
+        >
+          <div class="flex items-center gap-4">
+            <span
+              class="font-headline font-extrabold text-on-surface-variant w-6 text-center italic"
+              >4</span
+            >
+            <div
+              class="w-10 h-10 rounded-full bg-secondary-container flex items-center justify-center overflow-hidden"
+            >
+              <img
+                class="w-full h-full object-cover"
+                data-alt="Close up of a man smiling with glasses in a casual office setting"
+                src="https://lh3.googleusercontent.com/aida-public/AB6AXuAktXhI70tSD0p8nsg99mC9X674qjWYzHbvbDVn8TNpkRKEX0slVo3HeMaCdFCLxvF3pKuRqLSo3jg6ByZDk_MjqVKj7aAIvsaA3CP-IaSBvWGGosfr-uRmdMpGVXT20Eh8P9kOIMwzyRi4BmZ9dixwLHIRPsbUEFRidQt31ZjSScVYkRMWXYmf2bZwyoLtCyUISZK6p5X0HkXtfBJ8YazQcSmlXNR76kDhieGKvyCkE0MtNa5439uYPat2leHMGKTl3QuNPc4ht4VV"
+              />
+            </div>
+            <span class="font-headline font-bold text-on-surface"
+              >Riley Smith</span
+            >
+          </div>
+          <div class="font-headline font-extrabold text-on-surface-variant">
+            2,880
+          </div>
+        </div>
+        <!-- Rank 5 -->
+        <div
+          class="flex items-center justify-between p-4 bg-surface-container-lowest rounded-lg ambient-shadow"
+        >
+          <div class="flex items-center gap-4">
+            <span
+              class="font-headline font-extrabold text-on-surface-variant w-6 text-center italic"
+              >5</span
+            >
+            <div
+              class="w-10 h-10 rounded-full bg-secondary-container flex items-center justify-center overflow-hidden"
+            >
+              <img
+                class="w-full h-full object-cover"
+                data-alt="Portrait of a young male professional with friendly expression"
+                src="https://lh3.googleusercontent.com/aida-public/AB6AXuA3GocBS08CLjtIJQ6inST9GncSEe_XOa3qiGUMFU8d9YwCGm00UP_CyXwRcv2ugWIjSInMgLHzHJnRxd8UgocackXk6vZPCHHrcQJkd3asrTWNzb4jsXDRjWCWtrt_173gaaeFLjJiBOPm5bPviHdJ3fPmPk5pTz0dSjlsxt5m1Wc7-8z4W3DgPi6MZPUv6cU429sNYzxqVrQx9NNwMLwv51VNUTaio2mED0HsSDFORUnv2tMO8y5fUrezG_o6irC3WGUGzEJF7Ja9"
+              />
+            </div>
+            <span class="font-headline font-bold text-on-surface"
+              >Jordan P.</span
+            >
+          </div>
+          <div class="font-headline font-extrabold text-on-surface-variant">
+            2,740
+          </div>
+        </div>
+        <!-- Rank 6 -->
+        <div
+          class="flex items-center justify-between p-4 bg-surface-container-lowest rounded-lg ambient-shadow"
+        >
+          <div class="flex items-center gap-4">
+            <span
+              class="font-headline font-extrabold text-on-surface-variant w-6 text-center italic"
+              >6</span
+            >
+            <div
+              class="w-10 h-10 rounded-full bg-secondary-container flex items-center justify-center overflow-hidden"
+            >
+              <img
+                class="w-full h-full object-cover"
+                data-alt="Woman with bright smile and business casual attire"
+                src="https://lh3.googleusercontent.com/aida-public/AB6AXuCG4ooZAl9djamq29FbrygUK2FE_itdEFD4eowqHRS2RRedu7duTe6dYczWVdD8VkMjGLg2MpOZaGtp48vi_aMWEqXEn1EoJ4sj5qEczpILWR9QGOi8rJCYWpVil91hOkrD6ie7j7Qxts_z-KSC4JFFRJzd0qvo4oJbPxTMxAamAYYiAlZ8nuedymyzLwXu9Cr02Md8f2eYc7qHSTjV8ObuMnalD9OCJ1MkfCvZPKCxHv2Kmwm3nkaCoUvAgLVFMZ7sghc5g3CibSMm"
+              />
+            </div>
+            <span class="font-headline font-bold text-on-surface"
+              >Elena K.</span
+            >
+          </div>
+          <div class="font-headline font-extrabold text-on-surface-variant">
+            2,710
+          </div>
+        </div>
+        <!-- Rank 7 -->
+        <div
+          class="flex items-center justify-between p-4 bg-surface-container-lowest rounded-lg ambient-shadow"
+        >
+          <div class="flex items-center gap-4">
+            <span
+              class="font-headline font-extrabold text-on-surface-variant w-6 text-center italic"
+              >7</span
+            >
+            <div
+              class="w-10 h-10 rounded-full bg-secondary-container flex items-center justify-center overflow-hidden"
+            >
+              <img
+                class="w-full h-full object-cover"
+                data-alt="Candid headshot of a woman laughing in a park"
+                src="https://lh3.googleusercontent.com/aida-public/AB6AXuAJilOjiPeFJttpZEBAlqMEpunNhzTxWHrlLaWHCGE0pjn8B_LazMV5ESk8BxlFlJ54v5j7ebk_SAlq5ltZHIFBnm16nemu64cDowc4HjYRvu4O1nXCCS1BIBg8EMMoOD6Ex7Flvp3ISK0N824BvYEtuO5rdecHXP1Le70rdEHXWdvJHHbkcQjE7ezGaVKz1tOdVnwzyPaz3sDrBk-qrTj_mIV_J0bTZAPVAWpfACaiH_JJvj47iIBLe0pcx1NbzBhOqg0dzKAI-eQy"
+              />
+            </div>
+            <span class="font-headline font-bold text-on-surface"
+              >Sophie T.</span
+            >
+          </div>
+          <div class="font-headline font-extrabold text-on-surface-variant">
+            2,650
+          </div>
+        </div>
+        <!-- User Rank Card -->
+        <div
+          class="flex items-center justify-between p-4 bg-primary rounded-lg shadow-[0_10px_30px_-5px_rgba(106,28,246,0.3)] ring-4 ring-primary-container/20"
+        >
+          <div class="flex items-center gap-4">
+            <span
+              class="font-headline font-extrabold text-on-primary w-6 text-center italic"
+              >12</span
+            >
+            <div
+              class="w-10 h-10 rounded-full bg-white/20 flex items-center justify-center overflow-hidden ring-2 ring-white/40"
+            >
+              <img
+                class="w-full h-full object-cover"
+                data-alt="Cool young man with stylish haircut looking directly at camera"
+                src="https://lh3.googleusercontent.com/aida-public/AB6AXuAsNQI-_53HXs2L1sWdeQukg9-BOHd3ASUmeO6r9UmoikDhXny0ltX4QhXH1LvEcLB5wst3e7-uv1vkhnsImeMkobMRxg1D_94k3SM22hTXWB6s8D05BTykJWopfJLxTrJ-6TG_DH0Rz-foUnpib07sU-QbO_PPd6WOrTGtEa8twEO4y2uwZwPZWkf44ePZTy3WI1RLZSbdrlHM2Frl2o9fhOqhJkHauWO9L5eFplRJRFvMHk0WPnijK6RCNwZcLyKtO8GWDNLij2jR"
+              />
+            </div>
+            <div class="flex flex-col">
+              <span class="font-headline font-bold text-on-primary"
+                >You (David)</span
+              >
+            </div>
+          </div>
+          <div class="flex flex-col items-end">
+            <div class="font-headline font-extrabold text-on-primary text-lg">
+              2,450
+            </div>
+            <div
+              class="flex items-center text-[10px] text-tertiary-fixed font-bold"
+            >
+              <span
+                class="material-symbols-outlined text-xs mr-1"
+                data-icon="trending_up"
+                >trending_up</span
+              >
+              +150 XP
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+    <!-- BottomNavBar -->
+    {% include "trivia/_footer.html" %}
+  </body>
+</html>
