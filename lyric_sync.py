@@ -372,7 +372,8 @@ class Lyrics:
         self.start_time = time.time()
         self.curr_time = 0
 
-        ticker = 0
+        prev_tick = 0
+        prev_band = None
 
         print(r'    /', end='\b', flush=True)
         while True:
@@ -381,11 +382,15 @@ class Lyrics:
             curr_band = self.quantizer.get_band(curr_time)
 
             print(f'{curr_time:6.2f}', end='\b'*6, flush=True)
-            if curr_tick and curr_tick % 4 != ticker:
-                ticker = curr_tick % 4
+            if prev_band != curr_band:
+                print('X'*5 + '\b'*5, end='', flush=True)
+            if curr_tick and curr_tick != prev_tick:
                 print('\b'*5, end='')
                 print(f'{int(curr_band["start"]): 3d}' if curr_band else '   ', end='')
-                print(' ' + r'-\|/'[ticker], end='', flush=True)
+                print(' ' + r'-\|/'[curr_tick % 4], end='', flush=True)
+
+                prev_tick = curr_tick
+                prev_band = curr_band
 
             time.sleep(0.01)
 

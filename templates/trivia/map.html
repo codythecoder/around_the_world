@@ -153,21 +153,6 @@
         data-alt="Modern stylized world map illustration with soft pastel colors, minimal continents, and elegant vector aesthetic on a clean background"
         src="https://lh3.googleusercontent.com/aida-public/AB6AXuAVuJyXnhmYiXXkiusQJTdlogy3GwBA8qejUQpbkcO6M8dKTtdXNVQVM2zKnRBG1Ls4ZeAT98mvOAaXuq2jhMpo_jdNPa0ofZ5tV0kNxnXvp3OhfRSdBf5c135DJeTvn_V3N-SxbvoNH2UsT0q1NOnkTcgQ1MmNLmxeg7ShyprwW7bqSVF96ikhRniq8mTwnDMJQnhGt5I6lvyAo3-PJZm5oLu3-Zulrkcn99-gJQxhgCUaerBIlL71gqpyIP3jrCU5oC4JqiYSSs-k"
       /> -->
-      <!-- Map Controls -->
-      <div
-        class="absolute right-8 top-1/2 -translate-y-1/2 z-20 flex flex-col gap-4"
-      >
-        <button
-          class="w-12 h-12 rounded-full bg-white shadow-xl flex items-center justify-center text-on-surface hover:bg-primary hover:text-white transition-all active:scale-90"
-        >
-          <span class="material-symbols-outlined">add</span>
-        </button>
-        <button
-          class="w-12 h-12 rounded-full bg-white shadow-xl flex items-center justify-center text-on-surface hover:bg-primary hover:text-white transition-all active:scale-90"
-        >
-          <span class="material-symbols-outlined">remove</span>
-        </button>
-      </div>
       <!-- Location -->
       <div
         class="absolute p-4 m-1 bg-lighten backdrop-blur-md rounded-full"
@@ -187,8 +172,7 @@
   </body>
   <script>
     const map = new maplibregl.Map({
-      style:
-        "http://around-the-world-public.s3-website-ap-southeast-2.amazonaws.com/map_style.json",
+      style: "/static/map_style.json",
       center: [0, 0],
       zoom: 1,
       container: "map",

@@ -964,3 +964,38 @@ select {
 .footer-unselected:hover {
   color:rgb(139 92 246)
 }
+
+.user-rank-selected {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  padding:1rem;
+  border-radius:2rem;
+  min-height:5rem;
+
+  background-color:rgb(106 28 246);
+  --tw-shadow:0 10px 30px -5px rgba(106,28,246,0.3);
+  --tw-shadow-colored:0 10px 30px -5px var(--tw-shadow-color);
+  box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow);
+
+  --tw-ring-color:rgb(172 142 255 / 0.2)
+  --tw-ring-offset-shadow:var(--tw-ring-inset) 0 0 0 var(--tw-ring-offset-width) var(--tw-ring-offset-color);
+  --tw-ring-shadow:var(--tw-ring-inset) 0 0 0 calc(4px + var(--tw-ring-offset-width)) var(--tw-ring-color);
+  box-shadow:var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow, 0 0 #0000);
+
+  color:rgb(247 240 255);
+}
+
+.user-rank-unselected {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  padding:1rem;
+  border-radius:2rem;
+
+  background-color:rgb(255 255 255);
+  min-height:5rem;
+
+  color:rgb(96 90 91);
+
+}

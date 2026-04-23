@@ -82,7 +82,7 @@ function buildLyrics() {
   document.getElementById("song-artist").textContent = song.settings.artist
   document.getElementById("song-title-small").textContent = song.settings.title
   document.getElementById("song-artist-small").textContent = song.settings.artist
-  document.getElementById("album-art").src = `static/img/album_art/${song.settings.country}.jpg`
+  document.getElementById("album-art").src = `static/data/album_art/${song.settings.country}.jpg`
   document.getElementById("location-text").innerText = song.settings.country
   document.getElementById("location-text-small").innerText = song.settings.country
 
