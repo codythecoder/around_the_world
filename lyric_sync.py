@@ -5,25 +5,14 @@ from collections import defaultdict
 from dataclasses import asdict, dataclass
 import json
 import operator
-import csv
 import os
 import sys
 import time
-from typing import Any, Literal, Optional, TypedDict
+from typing import Any, Literal
+
+from src.sync_types import Lyric_Settings, Quantize_Dict
 
 import pygame
-
-
-Quantize_Type = TypedDict('Quantize_Type', {'start':float,'BPM':int,'quantization':int})
-Lyric_Settings = TypedDict('Lyric_Settings', {
-    'BPM': Optional[list[Quantize_Type]],
-    'read_direction': Optional[Literal['lt','lb','rt','rb','tl','tr','bl','br']],
-    'country': str,
-    'filename': Optional[str],
-    'title': Optional[str],
-    'artist': Optional[str],
-    'song_length': Optional[float],
-})
 
 
 lyric_folder = r'static/data/lyrics'
@@ -135,7 +124,7 @@ class bcolors:
 
 class Quantizer:
     max_length_in_minutes = 60
-    def __init__(self, quantizer: list[Quantize_Type]):
+    def __init__(self, quantizer: list[Quantize_Dict]):
         self.to_quantize = bool(quantizer)
         self.quantized_points: dict[float, str] = {}
 
@@ -143,7 +132,7 @@ class Quantizer:
             self.quantizer = []
             return
 
-        end_quant_state: Quantize_Type = {
+        end_quant_state: Quantize_Dict = {
             'BPM':1,
             'quantization':1,
             'start':60*self.max_length_in_minutes
@@ -161,7 +150,7 @@ class Quantizer:
                 self.quantized_points[i_time] = i_equation
 
 
-    def get_band(self, time: float) -> Quantize_Type | None:
+    def get_band(self, time: float) -> Quantize_Dict | None:
         if not self.to_quantize:
             return None
 
