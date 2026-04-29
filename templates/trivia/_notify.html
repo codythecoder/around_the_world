@@ -1,0 +1,29 @@
+<div
+  class="notification items-center flex gap-2 h-full"
+  id="points-notification-template"
+>
+  <span
+    class="font-headline font-bold font-centered uppercase tracking-widest notification-text"
+    style="flex-grow: 1"
+  ></span>
+</div>
+<script>
+  function notify(text) {
+    let template = document.getElementById("points-notification-template");
+    let a = template.cloneNode(true);
+    a.id = null;
+    a.querySelector(".notification-text").textContent = text;
+    template.after(a);
+    setTimeout(() => {
+      a.style.transform = "translate(-50%, -50%)";
+      a.style.opacity = "1";
+      setTimeout(() => {
+        a.style.transform = "translate(-50%, -80%)";
+        a.style.opacity = "0";
+        setTimeout(() => {
+          a.remove();
+        }, 2000);
+      }, 2000);
+    });
+  }
+</script>

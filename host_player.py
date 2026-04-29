@@ -6,15 +6,17 @@ import csv
 import time
 from typing import Any
 
-from flask import Flask, render_template, session, request
+from flask import Flask, abort, render_template, send_from_directory, session, request
+from src.trivia_types import User_Details, Ordered_Users
 
 app = Flask(__name__, static_folder='static')
 app.secret_key = 'EMPTY'
 
-active_users: dict[str, float] = {}
-all_users: dict[str, dict[str, Any]] = {}
+all_users: dict[str, User_Details] = {}
 
 USER_INACTIVE_TIME = 60*30  # 30 minutes
+HOST_PASSWORD = 'password123'
+HOST_NAME = 'john smith'
 
 
 with open('src/banned_names.csv', encoding='utf8') as f:
@@ -26,10 +28,25 @@ with open('src/banned_names.csv', encoding='utf8') as f:
 
 
 def update_user(username: str) -> None:
-    active_users[username] = time.time()
+    if username in all_users:
+        all_users[username]['last_login'] = time.time()
 
-def get_user_inactive_seconds(username: str) -> float:
-    return time.time() - active_users[username]
+def get_user_inactive_seconds(username: str) -> float | None:
+    if username in all_users:
+        return time.time() - all_users[username]['last_login']
+
+def get_if_user_active(username: str | None) -> bool:
+    if username is None:
+        return False
+
+    if username not in all_users:
+        return False
+
+    inactive = get_user_inactive_seconds(username)
+    if inactive is None:
+        return False
+
+    return inactive < USER_INACTIVE_TIME
 
 def get_from_session(key: str) -> None | Any:
     if key not in session:
@@ -45,6 +62,15 @@ def catch_banned_names(username: str) -> str | None:
 
     return None
 
+def get_ordered_users() -> Ordered_Users:
+    return list(
+        sorted(
+            all_users.values(),
+            key=lambda x: x['points'],
+            reverse=True
+        )
+    )
+
 
 
 @app.route("/player")
@@ -54,9 +80,11 @@ def flask_render_player():
 
 @app.route("/", methods=['GET'])
 def flask_render_trivia_login():
-    if 'name' in session and session['name'] in active_users:
+    username = get_from_session('name')
+    if get_if_user_active(username):
         return '<meta http-equiv="refresh" content="0; url=/play">'
-    return render_template('trivia/login.html')
+
+    return render_template('trivia/login.html', players=all_users)
 
 
 @app.route("/login", methods=['POST'])
@@ -71,14 +99,25 @@ def flask_render_trivia_login_cmd():
 
         return f'<h2>{banned_name_message}</h2><h3><a href="/">back</a></h3>'
 
+    if 'banned_attempts' in session:
+        print('attemping log in:', username)
+        print('failed attempts:', session['banned_attempts'])
 
-    if username in active_users and get_user_inactive_seconds(username) < USER_INACTIVE_TIME:
+
+    if username == HOST_PASSWORD:
+        username = HOST_NAME
+
+
+    if get_if_user_active(username):
+        print('user already logged in')
         # don't let someone log in to an existing user
         return '<meta http-equiv="refresh" content="0; url=/">'
 
     session['name'] = username
     all_users[username] = {
-        'points': 0
+        'points': 0,
+        'name': username,
+        'last_login': time.time()
     }
     return '<meta http-equiv="refresh" content="0; url=/play">'
 
@@ -86,33 +125,52 @@ def flask_render_trivia_login_cmd():
 @app.route("/play")
 def flask_render_trivia_map():
     username = get_from_session('name')
-    if not username:
+
+    if not get_if_user_active(username):
         return '<meta http-equiv="refresh" content="0; url=/">'
 
-    update_user(username)
+    if username is None:
+        return 'Error in page'
 
-    return render_template('trivia/map.html', route='map')
+    return render_template('trivia/map.html', players=all_users, route='map')
 
 
 @app.route("/rankings")
 def flask_render_trivia_rank():
     username = get_from_session('name')
-    if not username:
+
+    if not get_if_user_active(username):
         return '<meta http-equiv="refresh" content="0; url=/">'
+
+    if username is None:
+        return 'Error in page'
 
     update_user(username)
 
-    user_list = list(
-        enumerate(
-            sorted(
-                all_users.items(),
-                key=lambda x: x[1]['points'],
-                reverse=True
-            )
-        )
-    )
+    user_list = get_ordered_users()
 
-    return render_template('trivia/rankings.html', route='rank', all_users=user_list)
+    print(f'{user_list=}')
+
+    return render_template('trivia/rankings.html', players=all_users, route='rank', ranked_players=user_list)
+
+
+@app.route("/data/<file>")
+def get_player_details(file):
+    if file == 'players.json':
+        return all_users
+    elif file == 'ranks.json':
+        return get_ordered_users()
+
+    abort(404)
+
+
+@app.route('/favicon.ico')
+def favicon():
+    return send_from_directory(
+        os.path.join(app.root_path, 'static'),
+        'img/icon.ico',
+        mimetype='image/vnd.microsoft.icon'
+    )
 
 
 if __name__ == "__main__":
