@@ -4,12 +4,14 @@ import os
 import re
 import csv
 import time
-from typing import Any
+from typing import Any, Optional
 
-from flask import Flask, abort, render_template, send_from_directory, session, request
+import flask
+from flask import render_template
+
 from src.trivia_types import User_Details, Ordered_Users
 
-app = Flask(__name__, static_folder='static')
+app = flask.Flask(__name__, static_folder='static')
 app.secret_key = 'EMPTY'
 
 all_users: dict[str, User_Details] = {}
@@ -49,9 +51,9 @@ def get_if_user_active(username: str | None) -> bool:
     return inactive < USER_INACTIVE_TIME
 
 def get_from_session(key: str) -> None | Any:
-    if key not in session:
+    if key not in flask.session:
         return None
-    return session[key]
+    return flask.session[key]
 
 def catch_banned_names(username: str) -> str | None:
     lowername = username.lower()
@@ -89,19 +91,19 @@ def flask_render_trivia_login():
 
 @app.route("/login", methods=['POST'])
 def flask_render_trivia_login_cmd():
-    username = request.form['username']
+    username = flask.request.form['username']
 
     banned_name_message = catch_banned_names(username)
     if banned_name_message is not None:
-        if 'banned_attempts' not in session:
-            session['banned_attempts'] = []
-        session['banned_attempts'].append(username)
+        if 'banned_attempts' not in flask.session:
+            flask.session['banned_attempts'] = []
+        flask.session['banned_attempts'].append(username)
 
         return f'<h2>{banned_name_message}</h2><h3><a href="/">back</a></h3>'
 
-    if 'banned_attempts' in session:
+    if 'banned_attempts' in flask.session:
         print('attemping log in:', username)
-        print('failed attempts:', session['banned_attempts'])
+        print('failed attempts:', flask.session['banned_attempts'])
 
 
     if username == HOST_PASSWORD:
@@ -113,7 +115,7 @@ def flask_render_trivia_login_cmd():
         # don't let someone log in to an existing user
         return '<meta http-equiv="refresh" content="0; url=/">'
 
-    session['name'] = username
+    flask.session['name'] = username
     all_users[username] = {
         'points': 0,
         'name': username,
@@ -161,12 +163,12 @@ def get_player_details(file):
     elif file == 'ranks.json':
         return get_ordered_users()
 
-    abort(404)
+    flask.abort(404)
 
 
 @app.route('/favicon.ico')
 def favicon():
-    return send_from_directory(
+    return flask.send_from_directory(
         os.path.join(app.root_path, 'static'),
         'img/icon.ico',
         mimetype='image/vnd.microsoft.icon'
