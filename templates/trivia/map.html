@@ -97,6 +97,8 @@
       <!-- Submit -->
       <button
         class="send-map-marker transparent-white"
+        id="submit-button"
+        style="display: none;"
         onclick="submitGuess()"
       >
         <div class="flex gap-2 items-center">
@@ -152,6 +154,9 @@
       console.log(closest.Country);
       document.getElementById('location-text').textContent = closest.Country;
       document.getElementById('location-widget').classList.remove('text-error');
+      document.getElementById('location-widget').style.opacity = '1'
+      document.getElementById('submit-button').style.display = 'flex'
+
     });
 
 
@@ -182,6 +187,8 @@
         } else {
           guess.remove()
           guess = null
+          document.getElementById('location-widget').style.opacity = '0'
+          document.getElementById('submit-button').style.display = 'none'
         }
       })
       .catch(error => notify('network error'))

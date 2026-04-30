@@ -24,4 +24,29 @@
     >
     <span id="header-points">{{ players[session['name']]['points'] }} POINTS</span>
   </div>
+  <script>
+    function playSongGuessAnimation(song) {
+      let now = Date.now() / 1000 + 0.5
+      let percentPlayed = (now - song.start) / (song.guess_end - song.start)
+      let guessTimeRemaining = song.guess_end - now
+      let header = document.querySelector(".header-top")
+      header.style.setProperty("width", `${percentPlayed}%`);
+      header.style.setProperty("transition", `width ${guessTimeRemaining}s linear`);
+      setTimeout(() => {
+        header.style.setProperty("width", "100%");
+      }, 500);
+    }
+
+    fetch(
+      '/data/current_song.json'
+    )
+      .then(response => {
+        if (!response.ok)
+          throw new Error('error getting start song')
+        return response.json()
+      })
+      .then(data => {
+        playSongGuessAnimation(data)
+      })
+  </script>
 </header>

@@ -54,7 +54,7 @@
   --tw-contain-size: ;
   --tw-contain-layout: ;
   --tw-contain-paint: ;
-  --tw-contain-style:
+  --tw-contain-style: ;
 }
 ::backdrop {
   --tw-border-spacing-x:0;
@@ -1013,7 +1013,8 @@ select {
 .header-top {
   position:fixed;
   top:0px;
-  width: 100%;
+  /* width: 10%; */
+  min-width: 100%;
   z-index: 10;
   display: flex;
   justify-content:space-between;
@@ -1024,7 +1025,8 @@ select {
 }
 .header-top:after {
   content: '';
-  width: 0%;
+
+  width: inherit;
   height: 4px;
   background: gray;
   position: fixed;

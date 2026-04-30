@@ -1,18 +1,79 @@
-<body>
+<link rel="stylesheet" href="/static/css/trivia.css" />
+<style>
+  .player-radio {
+    background-color: rgb(21, 55, 107);
+    color: white;
+    padding: 1rem;
+    gap: 1rem;
+    border-radius: 999px;
+    box-shadow: rgba(0, 0, 0, 0.2) 5px 5px 20px -5px;
+  }
+  button {
+    border: 3px black;
+    box-shadow: rgb(0, 0, 0) 5px 5px 20px -5px;
+    padding: 1rem;
+    border: 2px lightgray solid;
+    border-radius: 999px;
+    min-width: 100px;
+    background-color: #ffffff33;
+  }
+</style>
+<body style="margin: 3rem">
+  <div style="display: inline-grid; gap: 0.2rem">
   <form id="form">
-    <input type="radio" id="option-player" name="username" value="player" />
-    <label for="option-player">player</label><br />
+    <div style="display: inline-grid; gap: 0.2rem">
+      <label for="option-player" class="player-radio"
+        ><input
+          type="radio"
+          id="option-player"
+          name="username"
+          value="player"
+        /><label
+          for="option-player"
+          style="margin-right: 0.5rem; margin-left: 1rem"
+          >player
+        </label></label
+      ><br />
 
-    {% for key, value in players.items() %}
-    <input type="radio" id="option-{{key}}" name="username" value="{{key}}" />
-    <label for="option-{{key}}">{{key}}</label>
-    {% endfor %}
+      {% for key, value in players.items() %}
+      <label for="option-{{key}}" class="player-radio"
+        ><input
+          type="radio"
+          id="option-{{key}}"
+          name="username"
+          value="{{key}}"
+        /><label
+          for="option-{{key}}"
+          style="margin-right: 0.5rem; margin-left: 1rem"
+          >{{key}}
+        </label></label
+      ><br />
+      {% endfor %}
+    </div>
 
     <br /><br />
     <label for="message">message</label>
     <input type="text" id="message" /><br /><br />
     <button type="submit">send</button>
   </form>
+  <div>
+    <button onclick="commitGuess()">commit guesses</button>
+  </div>
+  <br /><br />
+  <div style="display: inline-grid; gap: 0.2rem">
+    <form id="form-2">
+      {% for key, value in players.items() %}
+      <label for="real-name-{{key}}" class="player-radio"
+        ><input id="real-name-{{key}}" type="text" value="{{value['real_name']}}" style="color: black;" /><label
+          for="real-name-{{key}}"
+          style="margin-right: 0.5rem; margin-left: 1rem"
+          >{{key}}
+        </label><button type="button" onclick="updateName('{{key}}')">submit</button></label
+      ><br /><br />
+      {% endfor %}
+    </form>
+  </div>
+  </div>
 </body>
 <script>
   const form = document.getElementById("form");
@@ -32,12 +93,26 @@
           message: document.getElementById("message").value,
         }),
       });
-      form.reset()
+      form.reset();
     } catch (error) {
       console.error("Error:", error);
     }
   });
-  function sendMessage() {
-    console.log("testsets");
+  function commitGuess() {
+    fetch("/submit/commit", {
+      method: "POST",
+    });
+  }
+  function updateName(username, real_name) {
+    fetch("/submit/real_name", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          username,
+          real_name: document.getElementById(`real-name-${username}`).value,
+        }),
+      });
   }
 </script>

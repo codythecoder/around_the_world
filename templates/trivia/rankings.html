@@ -35,7 +35,7 @@
         <!-- User Rank Card -->
         {% for curr_user in ranked_players %}
         <div
-          class="{% if curr_user['name'] == session['name'] %}user-rank-selected{% else %}user-rank-unselected{% endif %}"
+          class="{% if curr_user['username'] == session['name'] %}user-rank-selected{% else %}user-rank-unselected{% endif %}"
         >
           <div class="flex items-center gap-4 w-full">
             <span
@@ -44,7 +44,7 @@
             >
             <div class="flex flex-col">
               <span class="font-headline font-bold px-6"
-                >{{ curr_user['name'] }}{% if curr_user['name'] == session['name'] %} (you){% endif %}</span
+                >{{ curr_user['username'] }}{% if curr_user['username'] == session['name'] %} (you){% endif %}</span
               >
             </div>
           </div>

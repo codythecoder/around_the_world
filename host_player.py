@@ -35,6 +35,7 @@ with open('src/banned_names.csv', encoding='utf8') as f:
 StreamSongState = TypedDict('StreamSongState', {
     'start': int,
     'end': int,
+    'guess_end': int,
     'type': Literal['song'],
 })
 StreamNotification = TypedDict('StreamNotification', {
@@ -159,15 +160,17 @@ def flask_render_player():
 @app.route("/", methods=['GET'])
 def flask_render_trivia_login():
     username = get_from_session('name')
+    error = flask.request.args.get('error')
     if get_if_user_active(username):
         return '<meta http-equiv="refresh" content="0; url=/play">'
 
-    return render_template('trivia/login.html', players=all_users)
+    return render_template('trivia/login.html', players=all_users, error=error)
 
 
 @app.route("/login", methods=['POST'])
 def flask_render_trivia_login_cmd():
     username = flask.request.form.get('username')
+    username = username.strip() if username else username
 
     banned_name_message = catch_banned_names(username)
     if banned_name_message is not None:
@@ -175,7 +178,9 @@ def flask_render_trivia_login_cmd():
             flask.session['banned_attempts'] = []
         flask.session['banned_attempts'].append(username)
 
-        return f'<h2>{banned_name_message}</h2><h3><a href="/">back</a></h3>'
+        url = flask.url_for('flask_render_trivia_login', error=banned_name_message)
+        return f'<meta http-equiv="refresh" content="0; url={url}">'
+
 
     if 'banned_attempts' in flask.session:
         print('attemping log in:', username)
@@ -192,15 +197,21 @@ def flask_render_trivia_login_cmd():
     if get_if_user_active(username):
         print('user already logged in')
         # don't let someone log in to an existing user
-        return '<meta http-equiv="refresh" content="0; url=/">'
+        return '<meta http-equiv="refresh" content="0; url=/?fail=user already logged in">'
 
-    flask.session['name'] = username
-    all_users[username] = {
-        'points': 0,
-        'name': username,
-        'last_login': time.time()
-    }
-    return '<meta http-equiv="refresh" content="0; url=/play">'
+    elif username in all_users:
+        all_users[username]['last_login'] = time.time()
+        return '<meta http-equiv="refresh" content="0; url=/play">'
+
+    else:
+        flask.session['name'] = username
+        all_users[username] = {
+            'points': 0,
+            'username': username,
+            'real_name': '',
+            'last_login': time.time()
+        }
+        return '<meta http-equiv="refresh" content="0; url=/play">'
 
 
 @app.route("/play")
@@ -241,6 +252,13 @@ def get_player_details(file):
         return all_users
     elif file == 'ranks.json':
         return get_ordered_users()
+    elif file == 'current_song.json':
+        return {
+            'start': time.time(),
+            'end': time.time()+60*3,
+            'guess_end': time.time() + 60,
+            'type': 'song',
+        }
 
     flask.abort(404)
 
@@ -326,6 +344,10 @@ def submit(key):
             })
 
         guess_queue = []
+        return {}, 200
+
+    elif key == 'real_name':
+        all_users[data['username']]['real_name'] = data['real_name']
         return {}, 200
 
 

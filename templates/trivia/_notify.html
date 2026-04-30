@@ -35,34 +35,41 @@
     }, 50);
   }
 
+
+
+  function subscribeToStream(stream) {
+    console.log("connecting to /listen/" + stream);
+    const evtSource = new EventSource(`/listen/${stream}`);
+
+    evtSource.onmessage = (event) => {
+      console.log(`message: ${event.data}`);
+      let data = JSON.parse(event.data);
+      console.log(data);
+      if (data.type == "song") {
+        playSongGuessAnimation(data)
+      } else if (data.type == "notification") {
+        notify(data.msg);
+      } else if (data.type == "points") {
+        if (data.username == "{{session['name']}}") {
+          user_points += data.points;
+          document.getElementById("header-points").textContent =
+            user_points + " POINTS";
+        }
+      }
+      // const newElement = document.createElement("li");
+      // const eventList = document.getElementById("list");
+
+      // newElement.textContent = `message: ${event.data}`;
+      // eventList.appendChild(newElement);
+    };
+
+    evtSource.onerror = (err) => {
+      console.error("EventSource failed:", err);
+    };
+  }
+
   // playing silly buggers with the js syntax checker
   // so that i can use jinja without it chucking a fit
   let user_points = -(-"{{ players[session['name']]['points'] }}");
-  console.log("connecting to /listen/{{ session['name'] }}");
-  const evtSource = new EventSource("/listen/{{ session['name'] }}");
-
-  evtSource.onmessage = (event) => {
-    console.log(`message: ${event.data}`);
-    let data = JSON.parse(event.data);
-    console.log(data);
-    if (data.type == "song") {
-    } else if (data.type == "notification") {
-      notify(data.msg);
-    } else if (data.type == "points") {
-      if (data.username == "{{session['name']}}") {
-        user_points += data.points;
-        document.getElementById("header-points").textContent =
-          user_points + " POINTS";
-      }
-    }
-    // const newElement = document.createElement("li");
-    // const eventList = document.getElementById("list");
-
-    // newElement.textContent = `message: ${event.data}`;
-    // eventList.appendChild(newElement);
-  };
-
-  evtSource.onerror = (err) => {
-    console.error("EventSource failed:", err);
-  };
+  subscribeToStream("{{ session['name'] }}")
 </script>
