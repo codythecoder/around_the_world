@@ -1,10 +1,14 @@
 #!/usr/bin/env python3.11
 
+from collections import defaultdict
+import json
 import os
+import queue
+import random
 import re
 import csv
 import time
-from typing import Any, Optional
+from typing import Any, Literal, NotRequired, Optional, TypedDict
 
 import flask
 from flask import render_template
@@ -27,6 +31,65 @@ with open('src/banned_names.csv', encoding='utf8') as f:
         for line in csv.reader(f)
         if line
     ]
+
+StreamSongState = TypedDict('StreamSongState', {
+    'start': int,
+    'end': int,
+    'type': Literal['song'],
+})
+StreamNotification = TypedDict('StreamNotification', {
+    'msg': str,
+    'username': str,
+    'type': Literal['notification'],
+})
+StreamPoints = TypedDict('StreamPoints', {
+    'username': str,
+    'points': int,
+    'type': Literal['points'],
+})
+StreamData = StreamSongState | StreamNotification | StreamPoints
+
+
+class IdNamedQueue(queue.Queue):
+    id_count = 0
+    def __init__(
+            self,
+            maxsize: Optional[int] = None,
+            ) -> None:
+
+        if maxsize is not None:
+            super().__init__(maxsize)
+        else:
+            super().__init__()
+
+        self.id = self.id_count
+        self.id_count += 1
+
+    def __eq__(self, value: 'IdNamedQueue') -> bool:
+        return self.id == value.id
+
+
+
+class NotificationAnnouncer:
+    def __init__(self):
+        self.listeners: dict[str, list[queue.Queue]] = defaultdict(list)
+        self.curr_id = 0
+
+    def listen(self, stream: str):
+        q = IdNamedQueue(maxsize=5)
+        self.listeners[stream].append(q)
+        return q
+
+    def announce(self, stream: str, data: StreamData):
+        for listener in self.listeners[stream]:
+            try:
+                listener.put_nowait(data)
+            except queue.Full:
+                del listener
+
+    def unlisten(self, stream: str, listener: IdNamedQueue) -> None:
+        self.listeners[stream].remove(listener)
+
 
 
 def update_user(username: str) -> None:
@@ -55,7 +118,10 @@ def get_from_session(key: str) -> None | Any:
         return None
     return flask.session[key]
 
-def catch_banned_names(username: str) -> str | None:
+def catch_banned_names(username: str | None) -> str | None:
+    if not username:
+        return None
+
     lowername = username.lower()
 
     for search, message in BANNED_NAMES:
@@ -72,6 +138,16 @@ def get_ordered_users() -> Ordered_Users:
             reverse=True
         )
     )
+
+def add_points(username: str, points: int) -> None:
+    if username not in all_users:
+        return
+    all_users[username]['points'] += points
+    notification_manager.announce(username, data={
+        'type': 'points',
+        'username': username,
+        'points': points,
+    })
 
 
 
@@ -91,7 +167,7 @@ def flask_render_trivia_login():
 
 @app.route("/login", methods=['POST'])
 def flask_render_trivia_login_cmd():
-    username = flask.request.form['username']
+    username = flask.request.form.get('username')
 
     banned_name_message = catch_banned_names(username)
     if banned_name_message is not None:
@@ -104,6 +180,9 @@ def flask_render_trivia_login_cmd():
     if 'banned_attempts' in flask.session:
         print('attemping log in:', username)
         print('failed attempts:', flask.session['banned_attempts'])
+
+
+    assert username
 
 
     if username == HOST_PASSWORD:
@@ -166,6 +245,98 @@ def get_player_details(file):
     flask.abort(404)
 
 
+@app.route('/listen/<stream>', methods=['GET'])
+def listen(stream):
+    print('opening stream:', stream)
+
+    def stream_data():
+        messages = notification_manager.listen(stream)
+        try:
+            while True:
+                msg = messages.get()  # blocks until a new message arrives
+                print(f'sending message {stream}: {msg=}')
+                yield f'data: {json.dumps(msg)}\n\n'
+
+        finally:
+            print('closing stream:', stream)
+            # TODO get this to offload correctly
+            # points_announcer.unlisten(stream, messages)
+
+    return flask.Response(stream_data(), mimetype='text/event-stream')
+
+
+@app.route('/submit/<key>', methods=['POST'])
+def submit(key):
+    global guess_queue
+    print('submitting', key)
+    try:
+        data = flask.request.get_json()
+    except Exception as e:
+        print(e)
+        data = {}
+    print(data)
+    if key == 'guess':
+        username = data.get('username')
+        allowed = True
+        for guess in guess_queue:
+            if guess['username'] == username:
+                allowed = False
+        assert username
+        if allowed:
+            notification_manager.announce(username, data={
+                'type': 'notification',
+                'username': username,
+                'msg': f'guessed {data["country"]}',
+            })
+            guess_queue.append(data)
+        else:
+            guess_queue = [g for g in guess_queue if g['username'] != username]
+            notification_manager.announce(username, data={
+                'type': 'notification',
+                'username': username,
+                'msg': f'updated guess: {data["country"]}',
+            })
+            guess_queue.append(data)
+
+        return {}, 200
+
+    elif key == 'send_message':
+        username = data.get('username')
+        message = data.get('message')
+        if username and message:
+            notification_manager.announce(username, data={
+                'type': 'notification',
+                'username': username,
+                'msg': message,
+            })
+            return {}, 200
+        return {}, 500
+
+
+    elif key == 'commit':
+        print('commit')
+        for guess in guess_queue:
+            print(guess)
+            points = random.randrange(1000)
+            add_points(guess['username'], points)
+            notification_manager.announce(guess['username'], data={
+                'type': 'notification',
+                'username': guess['username'],
+                'msg': f'+{points} POINTS',
+            })
+
+        guess_queue = []
+        return {}, 200
+
+
+    flask.abort(404)
+
+
+@app.route('/messages')
+def messages():
+    return render_template('messages.html', players=all_users)
+
+
 @app.route('/favicon.ico')
 def favicon():
     return flask.send_from_directory(
@@ -174,6 +345,9 @@ def favicon():
         mimetype='image/vnd.microsoft.icon'
     )
 
+
+notification_manager = NotificationAnnouncer()
+guess_queue = []
 
 if __name__ == "__main__":
     if not os.path.exists('./static/data'):

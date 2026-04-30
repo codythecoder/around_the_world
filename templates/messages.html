@@ -1,0 +1,43 @@
+<body>
+  <form id="form">
+    <input type="radio" id="option-player" name="username" value="player" />
+    <label for="option-player">player</label><br />
+
+    {% for key, value in players.items() %}
+    <input type="radio" id="option-{{key}}" name="username" value="{{key}}" />
+    <label for="option-{{key}}">{{key}}</label>
+    {% endfor %}
+
+    <br /><br />
+    <label for="message">message</label>
+    <input type="text" id="message" /><br /><br />
+    <button type="submit">send</button>
+  </form>
+</body>
+<script>
+  const form = document.getElementById("form");
+
+  form.addEventListener("submit", async (e) => {
+    e.preventDefault(); // Prevents the page from redirecting
+
+    try {
+      fetch("/submit/send_message", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          username: document.querySelector('input[name="username"]:checked')
+            ?.value,
+          message: document.getElementById("message").value,
+        }),
+      });
+      form.reset()
+    } catch (error) {
+      console.error("Error:", error);
+    }
+  });
+  function sendMessage() {
+    console.log("testsets");
+  }
+</script>

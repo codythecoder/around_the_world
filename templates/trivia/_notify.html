@@ -11,19 +11,58 @@
   function notify(text) {
     let template = document.getElementById("points-notification-template");
     let a = template.cloneNode(true);
+    a.style.display = "flex";
+
     a.id = null;
     a.querySelector(".notification-text").textContent = text;
     template.after(a);
+
+    console.log("start notify", text);
     setTimeout(() => {
-      a.style.transform = "translate(-50%, -50%)";
-      a.style.opacity = "1";
+      a.style.transform = "translate(-50%, -20%)";
+      a.style.opacity = "0";
       setTimeout(() => {
-        a.style.transform = "translate(-50%, -80%)";
-        a.style.opacity = "0";
+        a.style.transform = "translate(-50%, -50%)";
+        a.style.opacity = "1";
         setTimeout(() => {
-          a.remove();
+          a.style.transform = "translate(-50%, -80%)";
+          a.style.opacity = "0";
+          setTimeout(() => {
+            a.remove();
+          }, 2000);
         }, 2000);
-      }, 2000);
-    });
+      });
+    }, 50);
   }
+
+  // playing silly buggers with the js syntax checker
+  // so that i can use jinja without it chucking a fit
+  let user_points = -(-"{{ players[session['name']]['points'] }}");
+  console.log("connecting to /listen/{{ session['name'] }}");
+  const evtSource = new EventSource("/listen/{{ session['name'] }}");
+
+  evtSource.onmessage = (event) => {
+    console.log(`message: ${event.data}`);
+    let data = JSON.parse(event.data);
+    console.log(data);
+    if (data.type == "song") {
+    } else if (data.type == "notification") {
+      notify(data.msg);
+    } else if (data.type == "points") {
+      if (data.username == "{{session['name']}}") {
+        user_points += data.points;
+        document.getElementById("header-points").textContent =
+          user_points + " POINTS";
+      }
+    }
+    // const newElement = document.createElement("li");
+    // const eventList = document.getElementById("list");
+
+    // newElement.textContent = `message: ${event.data}`;
+    // eventList.appendChild(newElement);
+  };
+
+  evtSource.onerror = (err) => {
+    console.error("EventSource failed:", err);
+  };
 </script>

@@ -156,15 +156,23 @@
 
 
     function submitGuess() {
+      if (!guess) {
+        notify('missing guess')
+        return
+      }
       let coordinates = guess.getLngLat()
       fetch(
-        '/submit_guess',
+        '/submit/guess',
         {
           method: 'POST',
+          headers: {
+            'Content-Type': 'application/json'
+          },
           body: JSON.stringify({
             lat: coordinates.lat,
             long: coordinates.lng,
             country: document.getElementById('location-text').textContent,
+            username: "{{ session['name'] }}",
           }),
         }
       )
@@ -173,6 +181,7 @@
           notify('error submitting guess')
         } else {
           guess.remove()
+          guess = null
         }
       })
       .catch(error => notify('network error'))
